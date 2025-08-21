@@ -1,5 +1,6 @@
-package com.yq.aicode.model.vo;
+package com.yq.aicode.model.vo.user;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -11,6 +12,7 @@ public class LoginUserVO implements Serializable {
     /**
      * 用户 id
      */
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long id;
 
     /**

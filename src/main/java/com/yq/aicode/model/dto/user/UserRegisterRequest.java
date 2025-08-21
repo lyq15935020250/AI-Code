@@ -1,4 +1,4 @@
-package com.yq.aicode.model.dto;
+package com.yq.aicode.model.dto.user;
 
 import lombok.Data;
 
