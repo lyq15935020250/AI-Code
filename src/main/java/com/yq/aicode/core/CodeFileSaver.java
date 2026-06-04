@@ -6,6 +6,7 @@ import cn.hutool.core.util.StrUtil;
 import com.yq.aicode.ai.enums.CodeGenTypeEnum;
 import com.yq.aicode.ai.model.HtmlCodeResult;
 import com.yq.aicode.ai.model.MultiFileCodeResult;
+import com.yq.aicode.constant.AppConstant;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
@@ -17,7 +18,7 @@ public class CodeFileSaver {
     /**
      * 存放生成代码文件的根目录
      */
-    private static final String CODE_FILE_PATH = System.getProperty("user.dir") + "/tmp/code_output";
+    private static final String CODE_FILE_PATH = AppConstant.CODE_OUTPUT_ROOT_DIR;
 
     /**
      * 保存HTML代码文件

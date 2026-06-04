@@ -4,6 +4,7 @@ import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import com.yq.aicode.ai.enums.CodeGenTypeEnum;
+import com.yq.aicode.constant.AppConstant;
 import com.yq.aicode.exception.BusinessException;
 import com.yq.aicode.exception.ErrorCode;
 
@@ -15,14 +16,14 @@ public abstract class CoderSaverTemplate<T> {
     /**
      * 存放生成代码文件的根目录
      */
-    private static final String CODE_FILE_PATH = System.getProperty("user.dir") + "/tmp/code_output";
+    private static final String CODE_FILE_PATH = AppConstant.CODE_OUTPUT_ROOT_DIR;
 
-    public final File saveCode(T result) {
+    public final File saveCode(T result,Long appId) {
 
         // 校验参数
         validParam(result);
         // 构建目录
-        String filePath = getFilePath();
+        String filePath = getFilePath(appId);
         // 保存文件
         saveFiles(result, filePath);
         // 返回文件
@@ -36,9 +37,9 @@ public abstract class CoderSaverTemplate<T> {
      *
      * @return
      */
-    private String getFilePath() {
+    private String getFilePath(Long appId) {
         String bizType = getCodeGenType().getValue();
-        String basePath = StrUtil.format("{}_{}", bizType, IdUtil.getSnowflakeNextIdStr());
+        String basePath = StrUtil.format("{}_{}", bizType, appId);
         String dirPath = CODE_FILE_PATH + File.separator + basePath;
         FileUtil.mkdir(dirPath);
         return dirPath;

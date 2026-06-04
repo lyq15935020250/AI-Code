@@ -1,6 +1,7 @@
 package com.yq.aicode.core;
 
 import com.yq.aicode.ai.AICodeGeneratorService;
+import com.yq.aicode.ai.AICodeGeneratorServiceFactory;
 import com.yq.aicode.ai.enums.CodeGenTypeEnum;
 import com.yq.aicode.ai.model.HtmlCodeResult;
 import com.yq.aicode.ai.model.MultiFileCodeResult;
@@ -24,20 +25,21 @@ public class CodeGeneratorServiceFacade {
     private CodeFileSaver codeFileSaver;
 
     @Autowired
-    private AICodeGeneratorService aiCodeGeneratorService;
+    private AICodeGeneratorServiceFactory aiCodeGeneratorServiceFactory;
 
-    public File generateAndSaveCode(String userMessage, CodeGenTypeEnum codeGenTypeEnum) {
+    public File generateAndSaveCode(String userMessage, CodeGenTypeEnum codeGenTypeEnum, Long appId) {
         if (codeGenTypeEnum == null) {
             throw new BusinessException(ErrorCode.SYSTEM_ERROR, "生成类型为空");
         }
+        AICodeGeneratorService aiCodeGeneratorService = aiCodeGeneratorServiceFactory.getAICodeServiceByCache(appId);
         return switch (codeGenTypeEnum) {
             case HTML -> {
                 HtmlCodeResult result = aiCodeGeneratorService.generatorHtmlCode(userMessage);
-                yield CodeSaveExecutor.executorCodeSave(result, CodeGenTypeEnum.HTML);
+                yield CodeSaveExecutor.executorCodeSave(result, CodeGenTypeEnum.HTML, appId);
             }
             case MULTI_FILE -> {
                 MultiFileCodeResult result = aiCodeGeneratorService.generatorMultiFileCode(userMessage);
-                yield CodeSaveExecutor.executorCodeSave(result, CodeGenTypeEnum.MULTI_FILE);
+                yield CodeSaveExecutor.executorCodeSave(result, CodeGenTypeEnum.MULTI_FILE, appId);
             }
             default -> {
                 String errorMessage = "不支持的生成类型：" + codeGenTypeEnum.getValue();
@@ -46,19 +48,20 @@ public class CodeGeneratorServiceFacade {
         };
     }
 
-    public Flux<String> generateCodeStream(String userMessage, CodeGenTypeEnum codeGenType) {
+    public Flux<String> generateCodeStream(String userMessage, CodeGenTypeEnum codeGenType, Long appId) {
 
         if (codeGenType == null) {
             throw new BusinessException(ErrorCode.SYSTEM_ERROR.getCode(), "请选择生成代码模式");
         }
+        AICodeGeneratorService aiCodeGeneratorService = aiCodeGeneratorServiceFactory.getAICodeServiceByCache(appId);
         return switch (codeGenType) {
             case HTML -> {
                 Flux<String> stringFlux = aiCodeGeneratorService.generateHtmlCodeStream(userMessage);
-                yield processCodeStream(stringFlux, codeGenType);
+                yield processCodeStream(stringFlux, codeGenType, appId);
             }
             case MULTI_FILE -> {
                 Flux<String> stringFlux = aiCodeGeneratorService.generateMultiFileCodeStream(userMessage);
-                yield processCodeStream(stringFlux, codeGenType);
+                yield processCodeStream(stringFlux, codeGenType, appId);
             }
             default -> {
                 throw new BusinessException(ErrorCode.SYSTEM_ERROR.getCode(), "请选择正确的生成代码模式");
@@ -72,16 +75,18 @@ public class CodeGeneratorServiceFacade {
      * @param userMessage
      */
     public File htmlCodeGenerate(String userMessage) {
+        AICodeGeneratorService aiCodeGeneratorService = aiCodeGeneratorServiceFactory.getAICodeServiceByCache();
         HtmlCodeResult result = aiCodeGeneratorService.generatorHtmlCode(userMessage);
         return codeFileSaver.htmlFileSave(result);
     }
 
     public File multiFileGenerate(String userMessage) {
+        AICodeGeneratorService aiCodeGeneratorService = aiCodeGeneratorServiceFactory.getAICodeServiceByCache();
         MultiFileCodeResult result = aiCodeGeneratorService.generatorMultiFileCode(userMessage);
         return codeFileSaver.multiFileSave(result);
     }
 
-    public Flux<String> processCodeStream(Flux<String> codeStream, CodeGenTypeEnum codeGenType) {
+    public Flux<String> processCodeStream(Flux<String> codeStream, CodeGenTypeEnum codeGenType, Long appId) {
 
         StringBuilder codeBuilder = new StringBuilder();
 
@@ -93,7 +98,7 @@ public class CodeGeneratorServiceFacade {
                 // 解析代码
                 Object code = CodeParseExecutor.executorCodeParser(codeResult, codeGenType);
                 // 生成文件
-                File file = CodeSaveExecutor.executorCodeSave(code, codeGenType);
+                File file = CodeSaveExecutor.executorCodeSave(code, codeGenType, appId);
                 log.info("生成文件成功：{}", file.getAbsolutePath());
             } catch (Exception e) {
                 throw new BusinessException(ErrorCode.SYSTEM_ERROR.getCode(), "生成代码失败");

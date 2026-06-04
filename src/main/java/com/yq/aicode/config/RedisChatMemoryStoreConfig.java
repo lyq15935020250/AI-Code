@@ -1,0 +1,30 @@
+package com.yq.aicode.config;
+
+import dev.langchain4j.community.store.memory.chat.redis.RedisChatMemoryStore;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@ConfigurationProperties(prefix = "spring.date.redis")
+public class RedisChatMemoryStoreConfig {
+
+    private String host;
+
+    private int port;
+
+    private String password;
+
+    private long ttl;
+
+    @Bean
+    public RedisChatMemoryStore redisChatMemoryStore() {
+        return RedisChatMemoryStore.builder()
+                .host(host)
+                .ttl(ttl)
+                .password(password)
+                .port(port)
+                .build();
+    }
+
+}
